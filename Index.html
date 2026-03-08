@@ -1,0 +1,284 @@
+import { useState, useMemo } from "react";
+
+const initialBDs = [
+  { id: 1, titre: "Astérix le Gaulois", auteur: "Goscinny & Uderzo", serie: "Astérix", tome: 1, genre: "Humour", annee: 1961, lue: true, wishlist: false, note: 5, couverture: "🏛️" },
+  { id: 2, titre: "Tintin au Tibet", auteur: "Hergé", serie: "Tintin", tome: 20, genre: "Aventure", annee: 1960, lue: true, wishlist: false, note: 5, couverture: "🗻" },
+  { id: 3, titre: "Le Lotus Bleu", auteur: "Hergé", serie: "Tintin", tome: 5, genre: "Aventure", annee: 1936, lue: false, wishlist: false, note: 4, couverture: "🌸" },
+  { id: 4, titre: "Blacksad: Quelque part entre les ombres", auteur: "Canales & Guarnido", serie: "Blacksad", tome: 1, genre: "Polar", annee: 2000, lue: true, wishlist: false, note: 5, couverture: "🐱" },
+  { id: 5, titre: "Le Scrameustache", auteur: "Gos", serie: "Scrameustache", tome: 1, genre: "SF", annee: 1974, lue: false, wishlist: true, note: 0, couverture: "🛸" },
+];
+
+const GENRES = ["Tous", "Humour", "Aventure", "Polar", "SF", "Fantasy", "Historique", "Autre"];
+
+const StarRating = ({ note, onChange }) => (
+  <div style={{ display: "flex", gap: 2 }}>
+    {[1,2,3,4,5].map(s => (
+      <span key={s} onClick={() => onChange && onChange(s)} style={{ fontSize: 18, cursor: onChange ? "pointer" : "default", color: s <= note ? "#e8b400" : "#ccc", textShadow: s <= note ? "0 0 4px #e8b400" : "none" }}>★</span>
+    ))}
+  </div>
+);
+
+const Modal = ({ bd, onClose, onSave }) => {
+  const [form, setForm] = useState(bd || { titre: "", auteur: "", serie: "", tome: 1, genre: "Humour", annee: new Date().getFullYear(), lue: false, wishlist: false, note: 0, couverture: "📚" });
+  const emojis = ["📚","🏛️","🗻","🌸","🐱","🛸","⚔️","🔮","🌍","🦸","🤠","🧙","🐉","🚀","🎭","🌺"];
+
+  const field = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(20,10,5,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
+      <div style={{ background: "#fdf6e3", border: "4px solid #2a1a0a", borderRadius: 4, width: "100%", maxWidth: 420, maxHeight: "90vh", overflowY: "auto", boxShadow: "8px 8px 0 #2a1a0a", fontFamily: "'Courier New', monospace" }}>
+        {/* Header */}
+        <div style={{ background: "#2a1a0a", color: "#fdf6e3", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontFamily: "'Georgia', serif", fontSize: 16, fontWeight: "bold", letterSpacing: 1 }}>{bd ? "✏️ MODIFIER" : "➕ AJOUTER UNE BD"}</span>
+          <button onClick={onClose} style={{ background: "none", border: "2px solid #fdf6e3", color: "#fdf6e3", cursor: "pointer", width: 28, height: 28, borderRadius: 2, fontSize: 14, fontWeight: "bold" }}>✕</button>
+        </div>
+        <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          {/* Emoji picker */}
+          <div>
+            <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>Couverture</label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+              {emojis.map(e => (
+                <button key={e} onClick={() => field("couverture", e)} style={{ fontSize: 22, background: form.couverture === e ? "#2a1a0a" : "#f0e6c8", border: "2px solid #2a1a0a", borderRadius: 4, cursor: "pointer", padding: "2px 4px" }}>{e}</button>
+              ))}
+            </div>
+          </div>
+          {[["titre","Titre *"], ["auteur","Auteur *"], ["serie","Série"]].map(([k,l]) => (
+            <div key={k}>
+              <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>{l}</label>
+              <input value={form[k]} onChange={e => field(k, e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 10px", border: "2px solid #2a1a0a", background: "#fff9ee", fontFamily: "'Courier New', monospace", fontSize: 14, borderRadius: 2, boxSizing: "border-box" }} />
+            </div>
+          ))}
+          <div style={{ display: "flex", gap: 10 }}>
+            <div style={{ flex: 1 }}>
+              <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>Tome</label>
+              <input type="number" min="1" value={form.tome} onChange={e => field("tome", +e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 10px", border: "2px solid #2a1a0a", background: "#fff9ee", fontFamily: "'Courier New', monospace", fontSize: 14, borderRadius: 2, boxSizing: "border-box" }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>Année</label>
+              <input type="number" min="1800" max="2099" value={form.annee} onChange={e => field("annee", +e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 10px", border: "2px solid #2a1a0a", background: "#fff9ee", fontFamily: "'Courier New', monospace", fontSize: 14, borderRadius: 2, boxSizing: "border-box" }} />
+            </div>
+          </div>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>Genre</label>
+            <select value={form.genre} onChange={e => field("genre", e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "8px 10px", border: "2px solid #2a1a0a", background: "#fff9ee", fontFamily: "'Courier New', monospace", fontSize: 14, borderRadius: 2, boxSizing: "border-box" }}>
+              {GENRES.filter(g => g !== "Tous").map(g => <option key={g}>{g}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1, color: "#5a3a1a" }}>Ma note</label>
+            <div style={{ marginTop: 6 }}><StarRating note={form.note} onChange={v => field("note", v)} /></div>
+          </div>
+          <div style={{ display: "flex", gap: 16 }}>
+            {[["lue","✅ Lu"],["wishlist","💫 Wishlist"]].map(([k,l]) => (
+              <label key={k} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: "bold" }}>
+                <input type="checkbox" checked={form[k]} onChange={e => field(k, e.target.checked)} style={{ width: 16, height: 16, accentColor: "#2a1a0a" }} />
+                {l}
+              </label>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+            <button onClick={onClose} style={{ flex: 1, padding: "10px", background: "#f0e6c8", border: "2px solid #2a1a0a", cursor: "pointer", fontFamily: "'Courier New', monospace", fontSize: 13, fontWeight: "bold", borderRadius: 2 }}>Annuler</button>
+            <button onClick={() => { if (!form.titre || !form.auteur) return alert("Titre et auteur obligatoires"); onSave(form); }} style={{ flex: 2, padding: "10px", background: "#2a1a0a", color: "#fdf6e3", border: "2px solid #2a1a0a", cursor: "pointer", fontFamily: "'Courier New', monospace", fontSize: 13, fontWeight: "bold", borderRadius: 2 }}>
+              {bd ? "💾 Enregistrer" : "➕ Ajouter"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const BDCard = ({ bd, onToggleLue, onToggleWishlist, onEdit, onDelete }) => (
+  <div style={{ background: "#fdf6e3", border: "3px solid #2a1a0a", borderRadius: 4, padding: 12, display: "flex", gap: 12, boxShadow: "4px 4px 0 #2a1a0a", position: "relative", fontFamily: "'Courier New', monospace" }}>
+    {bd.wishlist && <div style={{ position: "absolute", top: -2, right: 8, background: "#e8b400", color: "#2a1a0a", fontSize: 9, fontWeight: "bold", padding: "2px 6px", borderRadius: "0 0 4px 4px", letterSpacing: 1 }}>WISHLIST</div>}
+    <div style={{ width: 64, height: 80, background: bd.lue ? "#2a1a0a" : "#d4c4a0", borderRadius: 3, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0, border: "2px solid #2a1a0a", position: "relative" }}>
+      {bd.couverture}
+      {bd.lue && <div style={{ position: "absolute", bottom: 2, right: 2, fontSize: 10 }}>✅</div>}
+    </div>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontFamily: "'Georgia', serif", fontWeight: "bold", fontSize: 14, color: "#2a1a0a", lineHeight: 1.2, marginBottom: 2 }}>{bd.titre}</div>
+      <div style={{ fontSize: 11, color: "#7a5a3a", marginBottom: 2 }}>{bd.auteur}</div>
+      {bd.serie && <div style={{ fontSize: 10, color: "#9a7a5a", marginBottom: 4 }}>📖 {bd.serie} — T.{bd.tome}</div>}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+        <span style={{ fontSize: 9, background: "#2a1a0a", color: "#fdf6e3", padding: "2px 6px", borderRadius: 2, fontWeight: "bold", letterSpacing: 1 }}>{bd.genre.toUpperCase()}</span>
+        <span style={{ fontSize: 9, background: "#d4c4a0", color: "#2a1a0a", padding: "2px 6px", borderRadius: 2, fontWeight: "bold" }}>{bd.annee}</span>
+      </div>
+      {bd.note > 0 && <StarRating note={bd.note} />}
+    </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "center" }}>
+      <button onClick={() => onToggleLue(bd.id)} title={bd.lue ? "Marquer non lu" : "Marquer lu"} style={{ background: bd.lue ? "#2a1a0a" : "#f0e6c8", color: bd.lue ? "#fdf6e3" : "#2a1a0a", border: "2px solid #2a1a0a", width: 30, height: 30, borderRadius: 3, cursor: "pointer", fontSize: 14 }}>{bd.lue ? "✅" : "○"}</button>
+      <button onClick={() => onToggleWishlist(bd.id)} title="Wishlist" style={{ background: bd.wishlist ? "#e8b400" : "#f0e6c8", border: "2px solid #2a1a0a", width: 30, height: 30, borderRadius: 3, cursor: "pointer", fontSize: 14 }}>💫</button>
+      <button onClick={() => onEdit(bd)} style={{ background: "#f0e6c8", border: "2px solid #2a1a0a", width: 30, height: 30, borderRadius: 3, cursor: "pointer", fontSize: 14 }}>✏️</button>
+      <button onClick={() => onDelete(bd.id)} style={{ background: "#f0e6c8", border: "2px solid #2a1a0a", width: 30, height: 30, borderRadius: 3, cursor: "pointer", fontSize: 14 }}>🗑️</button>
+    </div>
+  </div>
+);
+
+const StatsView = ({ bds }) => {
+  const total = bds.length;
+  const lues = bds.filter(b => b.lue).length;
+  const wishlist = bds.filter(b => b.wishlist).length;
+  const genres = bds.reduce((acc, b) => { acc[b.genre] = (acc[b.genre]||0)+1; return acc; }, {});
+  const topGenre = Object.entries(genres).sort((a,b) => b[1]-a[1])[0];
+  const notees = bds.filter(b => b.note > 0);
+  const avgNote = notees.length ? (notees.reduce((s,b) => s+b.note, 0)/notees.length).toFixed(1) : "—";
+  const series = [...new Set(bds.filter(b => b.serie).map(b => b.serie))].length;
+
+  return (
+    <div style={{ padding: "0 16px 24px", fontFamily: "'Courier New', monospace" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+        {[
+          ["📚", total, "BD au total"],
+          ["✅", lues, "Lues"],
+          ["💫", wishlist, "Wishlist"],
+          ["📖", series, "Séries"],
+          ["⭐", avgNote, "Note moy."],
+          ["🏆", topGenre ? topGenre[0] : "—", "Genre favori"],
+        ].map(([icon, val, label]) => (
+          <div key={label} style={{ background: "#fdf6e3", border: "3px solid #2a1a0a", borderRadius: 4, padding: 12, textAlign: "center", boxShadow: "4px 4px 0 #2a1a0a" }}>
+            <div style={{ fontSize: 28 }}>{icon}</div>
+            <div style={{ fontFamily: "'Georgia', serif", fontSize: 22, fontWeight: "bold", color: "#2a1a0a" }}>{val}</div>
+            <div style={{ fontSize: 10, color: "#7a5a3a", textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
+          </div>
+        ))}
+      </div>
+      {/* Progress bar */}
+      <div style={{ background: "#fdf6e3", border: "3px solid #2a1a0a", borderRadius: 4, padding: 14, boxShadow: "4px 4px 0 #2a1a0a" }}>
+        <div style={{ fontSize: 12, fontWeight: "bold", color: "#2a1a0a", marginBottom: 8, textTransform: "uppercase", letterSpacing: 1 }}>📊 Progression de lecture</div>
+        <div style={{ background: "#d4c4a0", borderRadius: 2, height: 16, border: "2px solid #2a1a0a", overflow: "hidden" }}>
+          <div style={{ height: "100%", background: "#2a1a0a", width: `${total ? (lues/total)*100 : 0}%`, transition: "width 0.5s ease" }} />
+        </div>
+        <div style={{ fontSize: 11, color: "#7a5a3a", marginTop: 6 }}>{lues} lues sur {total} ({total ? Math.round(lues/total*100) : 0}%)</div>
+      </div>
+      {/* Genre breakdown */}
+      {Object.keys(genres).length > 0 && (
+        <div style={{ background: "#fdf6e3", border: "3px solid #2a1a0a", borderRadius: 4, padding: 14, marginTop: 10, boxShadow: "4px 4px 0 #2a1a0a" }}>
+          <div style={{ fontSize: 12, fontWeight: "bold", color: "#2a1a0a", marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>🎭 Par genre</div>
+          {Object.entries(genres).sort((a,b)=>b[1]-a[1]).map(([g,n]) => (
+            <div key={g} style={{ marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
+                <span style={{ fontWeight: "bold" }}>{g}</span><span>{n} BD</span>
+              </div>
+              <div style={{ background: "#d4c4a0", borderRadius: 2, height: 10, border: "2px solid #2a1a0a", overflow: "hidden" }}>
+                <div style={{ height: "100%", background: "#8b4513", width: `${(n/total)*100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default function App() {
+  const [bds, setBds] = useState(initialBDs);
+  const [tab, setTab] = useState("collection");
+  const [search, setSearch] = useState("");
+  const [filterGenre, setFilterGenre] = useState("Tous");
+  const [filterLue, setFilterLue] = useState("Tous");
+  const [modal, setModal] = useState(null); // null | "add" | bd object
+  const [nextId, setNextId] = useState(100);
+
+  const filtered = useMemo(() => {
+    return bds.filter(b => {
+      if (tab === "wishlist" && !b.wishlist) return false;
+      if (tab === "lues" && !b.lue) return false;
+      if (tab === "nonlues" && b.lue) return false;
+      const q = search.toLowerCase();
+      if (q && !b.titre.toLowerCase().includes(q) && !b.auteur.toLowerCase().includes(q) && !b.serie.toLowerCase().includes(q)) return false;
+      if (filterGenre !== "Tous" && b.genre !== filterGenre) return false;
+      return true;
+    });
+  }, [bds, tab, search, filterGenre, filterLue]);
+
+  const handleSave = (form) => {
+    if (form.id) {
+      setBds(bs => bs.map(b => b.id === form.id ? form : b));
+    } else {
+      setBds(bs => [...bs, { ...form, id: nextId }]);
+      setNextId(n => n + 1);
+    }
+    setModal(null);
+  };
+
+  const toggle = (id, key) => setBds(bs => bs.map(b => b.id === id ? { ...b, [key]: !b[key] } : b));
+  const deleteBd = (id) => { if (window.confirm("Supprimer cette BD ?")) setBds(bs => bs.filter(b => b.id !== id)); };
+
+  const tabCount = (t) => {
+    if (t === "collection") return bds.length;
+    if (t === "wishlist") return bds.filter(b => b.wishlist).length;
+    if (t === "lues") return bds.filter(b => b.lue).length;
+    if (t === "nonlues") return bds.filter(b => !b.lue).length;
+    return 0;
+  };
+
+  return (
+    <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100vh", background: "#c8b090", fontFamily: "'Courier New', monospace", position: "relative" }}>
+      {/* Halftone texture overlay */}
+      <div style={{ position: "fixed", inset: 0, maxWidth: 430, margin: "0 auto", backgroundImage: "radial-gradient(circle, #2a1a0a08 1px, transparent 1px)", backgroundSize: "8px 8px", pointerEvents: "none", zIndex: 0 }} />
+
+      {/* Header */}
+      <div style={{ position: "sticky", top: 0, zIndex: 10, background: "#2a1a0a", borderBottom: "4px solid #e8b400", padding: "12px 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <div style={{ fontFamily: "'Georgia', serif", fontSize: 22, fontWeight: "bold", color: "#e8b400", letterSpacing: 2, textShadow: "2px 2px 0 #8b5a00" }}>📚 BULLES</div>
+            <div style={{ fontSize: 9, color: "#c8b090", letterSpacing: 3, textTransform: "uppercase" }}>Ma collection BD</div>
+          </div>
+          <button onClick={() => setModal("add")} style={{ background: "#e8b400", color: "#2a1a0a", border: "3px solid #fdf6e3", borderRadius: 4, padding: "8px 14px", cursor: "pointer", fontFamily: "'Georgia', serif", fontWeight: "bold", fontSize: 18, boxShadow: "3px 3px 0 #8b5a00" }}>＋</button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ background: "#3d2510", borderBottom: "3px solid #e8b400", display: "flex", overflowX: "auto" }}>
+        {[["collection","📚","Tout"],["lues","✅","Lues"],["nonlues","○","À lire"],["wishlist","💫","Wish"],["stats","📊","Stats"]].map(([t,icon,label]) => (
+          <button key={t} onClick={() => setTab(t)} style={{ flex: t === "stats" ? 0 : 1, minWidth: t === "stats" ? 60 : 0, padding: "10px 6px", background: tab === t ? "#e8b400" : "transparent", color: tab === t ? "#2a1a0a" : "#c8b090", border: "none", cursor: "pointer", fontFamily: "'Courier New', monospace", fontSize: 10, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap", borderRight: "1px solid #2a1a0a" }}>
+            <div>{icon}</div>
+            <div>{label}</div>
+            {t !== "stats" && <div style={{ fontSize: 9, opacity: 0.8 }}>({tabCount(t)})</div>}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div style={{ position: "relative", zIndex: 1 }}>
+        {tab === "stats" ? (
+          <div style={{ paddingTop: 16 }}><StatsView bds={bds} /></div>
+        ) : (
+          <>
+            {/* Search + filter */}
+            <div style={{ padding: "12px 16px 8px", display: "flex", gap: 8 }}>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Rechercher..." style={{ flex: 1, padding: "8px 10px", border: "2px solid #2a1a0a", background: "#fdf6e3", fontFamily: "'Courier New', monospace", fontSize: 13, borderRadius: 2 }} />
+              <select value={filterGenre} onChange={e => setFilterGenre(e.target.value)} style={{ padding: "8px 6px", border: "2px solid #2a1a0a", background: "#fdf6e3", fontFamily: "'Courier New', monospace", fontSize: 11, borderRadius: 2 }}>
+                {GENRES.map(g => <option key={g}>{g}</option>)}
+              </select>
+            </div>
+            {/* Count */}
+            <div style={{ padding: "0 16px 8px", fontSize: 10, color: "#5a3a1a", fontWeight: "bold", textTransform: "uppercase", letterSpacing: 1 }}>{filtered.length} BD trouvée{filtered.length > 1 ? "s" : ""}</div>
+            {/* List */}
+            <div style={{ padding: "0 16px 80px", display: "flex", flexDirection: "column", gap: 10 }}>
+              {filtered.length === 0 ? (
+                <div style={{ textAlign: "center", padding: 40, color: "#7a5a3a" }}>
+                  <div style={{ fontSize: 48, marginBottom: 12 }}>📭</div>
+                  <div style={{ fontFamily: "'Georgia', serif", fontSize: 16, fontWeight: "bold" }}>Aucune BD trouvée</div>
+                  <div style={{ fontSize: 12, marginTop: 6 }}>Ajoutez votre première BD !</div>
+                </div>
+              ) : filtered.map(bd => (
+                <BDCard key={bd.id} bd={bd} onToggleLue={id => toggle(id, "lue")} onToggleWishlist={id => toggle(id, "wishlist")} onEdit={setModal} onDelete={deleteBd} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* FAB */}
+      {tab !== "stats" && (
+        <button onClick={() => setModal("add")} style={{ position: "fixed", bottom: 24, right: "max(24px, calc(50% - 215px + 24px))", background: "#e8b400", color: "#2a1a0a", border: "4px solid #2a1a0a", borderRadius: "50%", width: 56, height: 56, fontSize: 28, cursor: "pointer", boxShadow: "4px 4px 0 #2a1a0a", zIndex: 20, fontWeight: "bold" }}>＋</button>
+      )}
+
+      {/* Modal */}
+      {modal && (
+        <Modal bd={modal === "add" ? null : modal} onClose={() => setModal(null)} onSave={handleSave} />
+      )}
+    </div>
+  );
+}
