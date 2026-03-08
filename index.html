@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Collection BD">
+<title>Collection de BD</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#F7F4EF;--sur:#FFF;--s2:#F0EDE8;
+  --bdr:#E2DDD6;--bdrs:#C8C0B4;
+  --ink:#1C1814;--ink2:#5A5249;--ink3:#9E9488;
+  --acc:#B5572A;--gold:#C49A35;--goldL:#FBF4E3;
+  --grn:#2E6E4A;--grnL:#E8F3ED;
+  --r:12px;--rs:8px;
+  --sh:0 1px 3px rgba(28,24,20,.08),0 4px 16px rgba(28,24,20,.06);
+  --shL:0 8px 32px rgba(28,24,20,.14);
+  --fd:"Cormorant Garamond",Georgia,serif;
+  --fb:"DM Sans",system-ui,sans-serif;
+  --sb:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;}
+#header{position:sticky;top:0;z-index:40;background:rgba(247,244,239,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+.htitle{font-family:var(--fd);font-size:21px;font-weight:700;color:var(--ink);line-height:1;}
+.hsub{font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+.hacts{display:flex;gap:8px;align-items:center;}
+.hbtn{width:36px;height:36px;background:transparent;border:1.5px solid var(--bdrs);border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);}
+#btn-add{width:40px;height:40px;background:var(--acc);color:white;border:none;border-radius:50%;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(181,87,42,.45);line-height:1;}
+#banner{background:var(--goldL);border-bottom:1px solid #e0c87a;padding:7px 16px;font-size:11px;color:#7a5a00;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#banner button{background:none;border:none;font-size:16px;cursor:pointer;color:#7a5a00;padding:0;}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--bdr);}
+#tabs::-webkit-scrollbar{display:none;}
+.tbtn{flex-shrink:0;padding:10px 12px 9px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:var(--fb);font-size:12px;font-weight:500;color:var(--ink3);white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.tbtn.on{color:var(--ink);border-bottom-color:var(--ink);}
+.tcnt{background:var(--s2);color:var(--ink3);font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;min-width:20px;text-align:center;}
+.tbtn.on .tcnt{background:var(--ink);color:white;}
+#toolbar{padding:12px 16px 6px;}
+.swrap{position:relative;}
+.swrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none;}
+#search{width:100%;padding:9px 10px 9px 32px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);font-family:var(--fb);font-size:13px;color:var(--ink);}
+#search:focus{outline:none;border-color:var(--ink);}
+#search::placeholder{color:var(--ink3);}
+#sort-wrap{display:flex;align-items:center;gap:8px;padding:8px 16px;}
+#sort-wrap label{font-size:11px;color:var(--ink3);font-weight:500;}
+#sort-sel{padding:7px 10px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);font-family:var(--fb);font-size:12px;color:var(--ink);}
+#rcount{padding:0 16px 6px;font-size:11px;color:var(--ink3);}
+#list{padding:0 12px 110px;display:flex;flex-direction:column;gap:10px;}
+.card{background:var(--sur);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--bdr);cursor:pointer;overflow:hidden;}
+.ci{display:flex;}
+.cov{width:72px;min-width:72px;height:104px;background:var(--s2);position:relative;overflow:hidden;flex-shrink:0;border-radius:var(--r) 0 0 var(--r);}
+.cov img{width:100%;height:100%;object-fit:cover;display:block;}
+.cov-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,var(--s2),var(--bdr));}
+.beo{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);background:var(--gold);color:white;font-size:8px;font-weight:700;padding:2px 5px;border-radius:4px;white-space:nowrap;}
+.cinf{flex:1;padding:11px 10px 10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;}
+.ctit{font-family:var(--fd);font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);margin-bottom:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.caut{font-size:11px;color:var(--ink2);margin-bottom:4px;font-style:italic;}
+.cser{font-size:11px;color:var(--ink3);margin-bottom:5px;}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px;}
+.chip{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;border:1px solid var(--bdr);background:var(--s2);color:var(--ink2);white-space:nowrap;}
+.chip2{font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--bdrs);color:var(--ink3);white-space:nowrap;}
+.cfoot{display:flex;align-items:center;justify-content:space-between;}
+.prices{display:flex;gap:10px;}
+.pi{display:flex;flex-direction:column;}
+.plbl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:500;}
+.pval{font-size:12px;font-weight:600;color:var(--ink);}
+.pval.g{color:var(--grn);}
+.pval.nc{color:var(--ink3);font-weight:400;font-style:italic;}
+.stars{font-size:11px;color:var(--gold);letter-spacing:-1px;}
+.stars .e{color:var(--bdrs);}
+.cacts{display:flex;border-top:1px solid var(--bdr);}
+.abtn{flex:1;padding:8px 4px;background:none;border:none;border-right:1px solid var(--bdr);cursor:pointer;font-family:var(--fb);font-size:11px;font-weight:500;color:var(--ink2);}
+.abtn:last-child{border-right:none;}
+#empty{display:none;text-align:center;padding:60px 30px;color:var(--ink3);}
+#fab{position:fixed;bottom:calc(22px + var(--sb));right:max(20px,calc(50% - 195px));width:52px;height:52px;background:var(--acc);color:white;border:none;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(181,87,42,.45);display:flex;align-items:center;justify-content:center;z-index:30;}
+#fab.hidden{display:none;}
+.ov{position:fixed;inset:0;background:rgba(28,24,20,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.ov.open{display:flex;}
+.sheet{background:var(--sur);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:94vh;overflow-y:auto;padding-bottom:calc(20px + var(--sb));box-shadow:0 -4px 40px rgba(28,24,20,.18);animation:slideup .28s cubic-bezier(.32,.72,0,1);}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.shdl{width:36px;height:4px;background:var(--bdrs);border-radius:2px;margin:12px auto 0;}
+.shd{padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr);}
+.shtit{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--ink);}
+.shcl{width:30px;height:30px;background:var(--s2);border:none;border-radius:50%;cursor:pointer;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;}
+.sbdy{padding:16px 20px;display:flex;flex-direction:column;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:11px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.08em;}
+.fi,.fsel,.fta{width:100%;padding:10px 13px;background:var(--bg);border:1px solid var(--bdr);border-radius:var(--rs);font-family:var(--fb);font-size:14px;color:var(--ink);-webkit-appearance:none;}
+.fi:focus,.fsel:focus,.fta:focus{outline:none;border-color:var(--ink);background:var(--sur);}
+.frow{display:flex;gap:10px;}
+.frow .fg{flex:1;}
+.frow .fg.nrw{flex:0 0 90px;}
+.fta{resize:vertical;min-height:70px;}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pthumb{position:relative;aspect-ratio:3/4;border-radius:var(--rs);overflow:hidden;background:var(--s2);border:1px solid var(--bdr);}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.prm{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(28,24,20,.65);color:white;border:none;border-radius:50%;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.padd{aspect-ratio:3/4;border-radius:var(--rs);border:2px dashed var(--bdrs);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:5px;font-size:11px;color:var(--ink3);font-weight:500;}
+.padd span{font-size:22px;}
+.ctog{display:flex;gap:8px;}
+.copt{flex:1;padding:9px;border:1.5px solid var(--bdr);border-radius:var(--rs);cursor:pointer;text-align:center;font-size:12px;font-weight:500;color:var(--ink2);background:var(--bg);}
+.copt.on{border-color:var(--ink);background:var(--ink);color:white;}
+.srow{display:flex;gap:6px;}
+.sbtn{font-size:24px;color:var(--bdrs);background:none;border:none;cursor:pointer;padding:0;}
+.sbtn.on{color:var(--gold);}
+.fbtns{display:flex;gap:10px;padding-top:4px;}
+.bcnc{flex:1;padding:12px;background:var(--s2);border:1px solid var(--bdr);border-radius:var(--rs);cursor:pointer;font-family:var(--fb);font-size:14px;font-weight:500;color:var(--ink2);}
+.bsav{flex:2;padding:12px;background:var(--ink);border:none;border-radius:var(--rs);cursor:pointer;font-family:var(--fb);font-size:14px;font-weight:600;color:white;}
+#dov{position:fixed;inset:0;background:rgba(28,24,20,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+#dov.open{display:flex;}
+#dsh{background:var(--sur);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding-bottom:calc(20px + var(--sb));box-shadow:0 -4px 40px rgba(28,24,20,.18);animation:slideup .28s cubic-bezier(.32,.72,0,1);}
+.dhero{position:relative;height:220px;background:var(--s2);overflow:hidden;}
+.dhero img{width:100%;height:100%;object-fit:cover;}
+.dhero-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:72px;background:linear-gradient(160deg,var(--s2),var(--bdr));}
+.dcl{position:absolute;top:14px;right:14px;width:32px;height:32px;background:rgba(247,244,239,.9);border:none;border-radius:50%;cursor:pointer;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;}
+.deo{position:absolute;bottom:12px;left:14px;background:rgba(196,154,53,.9);color:white;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;}
+.dphs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;}
+.dphs::-webkit-scrollbar{display:none;}
+.dph{width:70px;min-width:70px;height:90px;border-radius:var(--rs);overflow:hidden;border:1px solid var(--bdr);cursor:pointer;flex-shrink:0;}
+.dph img{width:100%;height:100%;object-fit:cover;display:block;}
+.dbdy{padding:16px 20px;}
+.dtit{font-family:var(--fd);font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:3px;}
+.daut{font-family:var(--fd);font-size:15px;font-style:italic;color:var(--ink2);margin-bottom:10px;}
+.dstr{font-size:16px;color:var(--gold);letter-spacing:-1px;margin-bottom:12px;}
+.dgrd{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bdr);border-radius:var(--rs);overflow:hidden;margin-bottom:12px;border:1px solid var(--bdr);}
+.dcel{background:var(--sur);padding:10px 12px;}
+.dclbl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:600;margin-bottom:2px;}
+.dcval{font-size:13px;font-weight:500;color:var(--ink);}
+.dcval.g{color:var(--grn);}
+.dcval.a{color:var(--acc);}
+.dcval.nc{color:var(--ink3);font-style:italic;font-weight:400;}
+.dnts{background:var(--bg);border-radius:var(--rs);padding:12px;font-size:13px;color:var(--ink2);line-height:1.5;border:1px solid var(--bdr);margin-bottom:12px;}
+.dstl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);font-weight:600;margin-bottom:6px;}
+.dact-wrap{display:flex;gap:8px;}
+.dact{flex:1;padding:11px;border-radius:var(--rs);border:1.5px solid;cursor:pointer;font-family:var(--fb);font-size:13px;font-weight:500;text-align:center;}
+.dact-e{background:var(--sur);border-color:var(--bdrs);color:var(--ink);}
+.dact-d{background:transparent;border-color:#E8C4B8;color:var(--acc);}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;align-items:center;justify-content:center;}
+#lb.open{display:flex;}
+#lb img{max-width:95%;max-height:90vh;object-fit:contain;border-radius:8px;}
+#lb-cl{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+#cov{position:fixed;inset:0;background:rgba(28,24,20,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px);}
+#cov.open{display:flex;}
+#cbox{background:var(--sur);border-radius:18px;padding:24px;max-width:320px;width:100%;box-shadow:var(--shL);text-align:center;animation:popin .2s cubic-bezier(.32,.72,0,1);}
+@keyframes popin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+#cbox .ci2{font-size:36px;margin-bottom:12px;}
+#cbox h3{font-family:var(--fd);font-size:20px;font-weight:700;margin-bottom:8px;}
+#cbox p{font-size:13px;color:var(--ink2);margin-bottom:20px;line-height:1.5;}
+.cbtns{display:flex;gap:8px;}
+.bcc{flex:1;padding:11px;background:var(--s2);border:1px solid var(--bdr);border-radius:var(--rs);cursor:pointer;font-family:var(--fb);font-size:13px;font-weight:500;color:var(--ink2);}
+.bcd{flex:1;padding:11px;background:var(--acc);border:none;border-radius:var(--rs);cursor:pointer;font-family:var(--fb);font-size:13px;font-weight:600;color:white;}
+#stats{display:none;padding:16px 12px 100px;}
+.skpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.kcard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;box-shadow:var(--sh);}
+.kico{font-size:18px;margin-bottom:5px;}
+.kval{font-family:var(--fd);font-size:28px;font-weight:700;color:var(--ink);line-height:1;}
+.klbl{font-size:10px;color:var(--ink3);font-weight:500;margin-top:3px;text-transform:uppercase;letter-spacing:.06em;}
+.scard{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:10px;}
+.sctit{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr);}
+.vrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;}
+.vi{display:flex;flex-direction:column;gap:3px;}
+.vlbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);}
+.vnum{font-family:var(--fd);font-size:20px;font-weight:700;}
+.vnum.g{color:var(--grn);}
+.vnum.a{color:var(--acc);}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr);}
+.trow:last-child{border-bottom:none;}
+.tname{font-size:13px;font-weight:500;color:var(--ink);flex:1;margin-right:10px;}
+.tval{font-size:12px;font-weight:600;color:var(--grn);background:var(--grnL);padding:3px 8px;border-radius:20px;}
+.trk{font-size:11px;color:var(--ink3);width:18px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="header">
+  <div><div class="htitle">Collection de BD</div><div class="hsub">Mon catalogue personnel</div></div>
+  <div class="hacts">
+    <button class="hbtn" id="btn-save">&#128190;</button>
+    <button id="btn-add">+</button>
+  </div>
+</div>
+<div id="banner">
+  <span>Pensez a appuyer sur &#128190; pour sauvegarder</span>
+  <button id="btn-bclose">&#10005;</button>
+</div>
+<div id="tabs">
+  <button class="tbtn on" data-tab="all">Tout <span class="tcnt" id="cnt-all">0</span></button>
+  <button class="tbtn" data-tab="eo">EO <span class="tcnt" id="cnt-eo">0</span></button>
+  <button class="tbtn" data-tab="stats">Statistiques</button>
+</div>
+<div id="toolbar">
+  <div class="swrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="search" type="search" placeholder="Titre, serie, editeur...">
+  </div>
+</div>
+<div id="sort-wrap">
+  <label>Trier par</label>
+  <select id="sort-sel">
+    <option value="serie">Serie / Tome</option>
+    <option value="titre">Titre A-Z</option>
+    <option value="annee">Annee</option>
+    <option value="cote">Cote</option>
+    <option value="prix">Prix achat</option>
+  </select>
+</div>
+<div id="rcount"></div>
+<div id="list"></div>
+<div id="empty" style="text-align:center;padding:60px 30px;color:var(--ink3);">
+  <div style="font-size:52px;margin-bottom:14px;">&#128219;</div>
+  <div style="font-family:var(--fd);font-size:22px;font-weight:600;color:var(--ink2);margin-bottom:6px;">Aucun album</div>
+  <div style="font-size:13px;">Appuyez sur + pour ajouter.</div>
+</div>
+<div id="stats"></div>
+<button id="fab">+</button>
+<div id="modal" class="ov">
+  <div class="sheet" id="msh">
+    <div class="shdl"></div>
+    <div class="shd"><span class="shtit" id="mtit">Ajouter un album</span><button class="shcl" id="btn-mcl">&#10005;</button></div>
+    <div class="sbdy">
+      <div class="fg">
+        <label class="fl">Photos</label>
+        <div class="pgrid" id="pgrid"><div class="padd" id="padd-btn"><span>+</span>Ajouter</div></div>
+        <input type="file" id="file-ph" accept="image/*" multiple style="display:none">
+      </div>
+      <div class="fg"><label class="fl">Titre *</label><input class="fi" id="f-tit" type="text" placeholder="Ex: Asterix le Gaulois"></div>
+      <div class="fg"><label class="fl">Auteur(s)</label><input class="fi" id="f-aut" type="text" placeholder="Ex: Goscinny et Uderzo"></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Serie</label><input class="fi" id="f-ser" type="text" placeholder="Ex: Asterix"></div>
+        <div class="fg nrw"><label class="fl">Tome</label><input class="fi" id="f-tom" type="text" placeholder="1"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Editeur</label><input class="fi" id="f-edi" type="text" placeholder="Ex: Dargaud"></div>
+        <div class="fg nrw"><label class="fl">Annee</label><input class="fi" id="f-ann" type="number" min="1800" max="2099"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Format</label><input class="fi" id="f-fmt" type="text" placeholder="Classique, Integral..."></div>
+        <div class="fg"><label class="fl">Edition</label>
+          <select class="fsel" id="f-eo"><option value="0">Reedition</option><option value="1">Edition Originale</option></select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Prix achat (euros)</label><input class="fi" id="f-pri" type="number" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="fg">
+        <label class="fl">Cote indicative (etat quasi-neuf)</label>
+        <div class="ctog"><div class="copt on" id="copt-n">Non cote</div><div class="copt" id="copt-v">Cote</div></div>
+        <div id="cote-w" style="display:none;margin-top:6px;"><input class="fi" id="f-cote" type="number" min="0" step="0.01" placeholder="Valeur de cote"></div>
+      </div>
+      <div class="fg"><label class="fl">Estimation revente realiste (euros)</label><input class="fi" id="f-est" type="number" min="0" step="0.01" placeholder="Votre estimation"></div>
+      <div class="fg">
+        <label class="fl">Note personnelle</label>
+        <div class="srow" id="star-row">
+          <button class="sbtn" data-v="1">&#9733;</button>
+          <button class="sbtn" data-v="2">&#9733;</button>
+          <button class="sbtn" data-v="3">&#9733;</button>
+          <button class="sbtn" data-v="4">&#9733;</button>
+          <button class="sbtn" data-v="5">&#9733;</button>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Remarques</label><textarea class="fta" id="f-nts" placeholder="Etat, provenance..."></textarea></div>
+      <div class="fbtns"><button class="bcnc" id="btn-mnc">Annuler</button><button class="bsav" id="btn-msv">Enregistrer</button></div>
+    </div>
+  </div>
+</div>
+<div id="dov"><div id="dsh"></div></div>
+<div id="cov">
+  <div id="cbox">
+    <div class="ci2">&#128465;</div>
+    <h3>Supprimer ?</h3>
+    <p id="cmsg">Supprimer cet album ?</p>
+    <div class="cbtns"><button class="bcc" id="btn-cnc">Annuler</button><button class="bcd" id="btn-cok">Supprimer</button></div>
+  </div>
+</div>
+<div id="lb"><button id="lb-cl">&#10005;</button><img id="lb-img" src="" alt=""></div>
+<script>
+(function(){
+"use strict";
+var _m={};
+function stGet(k){try{return localStorage.getItem(k);}catch(e){return _m[k]||null;}}
+function stSet(k,v){try{localStorage.setItem(k,v);}catch(e){_m[k]=v;}}
+var DEFAULT=[{"id": 1, "photos": [], "titre": "Amourante (L')", "auteur": "Pierre Alexandrine", "serie": "Amourante (L')", "tome": "Unique", "format": "Classique", "editeur": "Gl\u00e9nat", "annee": 2025, "genre": "", "eo": true, "prix": 26.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 2, "photos": [], "titre": "Ast\u00e9rix le gaulois", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 1, "format": "Classique", "editeur": "", "annee": null, "genre": "", "eo": false, "prix": 0.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": ""}, {"id": 3, "photos": [], "titre": "La serpe d'or", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 2, "format": "Classique", "editeur": "", "annee": null, "genre": "", "eo": false, "prix": 0.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": ""}, {"id": 4, "photos": [], "titre": "Ast\u00e9rix et les Goths", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 3, "format": "Classique", "editeur": "", "annee": null, "genre": "", "eo": false, "prix": 0.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": ""}, {"id": 5, "photos": [], "titre": "Ast\u00e9rix Gladiateur", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 4, "format": "Classique - 4a", "editeur": "Pilote", "annee": 1965, "genre": "", "eo": false, "prix": 70.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 6, "photos": [], "titre": "Le tour de Gaule d'Ast\u00e9rix", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 5, "format": "Classique - 5b", "editeur": "Pilote", "annee": 1965, "genre": "", "eo": false, "prix": 42.29, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 7, "photos": [], "titre": "Ast\u00e9rix et Cl\u00e9op\u00e2tre", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 6, "format": "Classique", "editeur": "", "annee": null, "genre": "", "eo": false, "prix": 0.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": ""}, {"id": 8, "photos": [], "titre": "Le combat des chefs", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 7, "format": "Classique", "editeur": "Dargaud", "annee": 1966, "genre": "", "eo": true, "prix": 1.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s mauvais \u00e9tat \u2014 Coins sup\u00e9rieur et inf\u00e9rieur d\u00e9chir\u00e9s"}, {"id": 9, "photos": [], "titre": "Ast\u00e9rix chez les Bretons", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 8, "format": "Classique", "editeur": "Dargaud", "annee": 1966, "genre": "", "eo": true, "prix": 70.0, "cotee": true, "cote": 150.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coins tr\u00e8s l\u00e9g\u00e8rement tass\u00e9s"}, {"id": 10, "photos": [], "titre": "Ast\u00e9rix et les Normands", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 9, "format": "Classique", "editeur": "Dargaud", "annee": 1966, "genre": "", "eo": true, "prix": 25.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 11, "photos": [], "titre": "Ast\u00e9rix L\u00e9gionnaire", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 10, "format": "Classique", "editeur": "Dargaud", "annee": 1967, "genre": "", "eo": true, "prix": 25.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 201, "photos": [], "titre": "Le bouclier Arverne", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 11, "format": "Classique", "editeur": "Dargaud", "annee": 1968, "genre": "", "eo": true, "prix": 25.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Un peu jaunis"}, {"id": 12, "photos": [], "titre": "Le bouclier Arverne", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 11, "format": "Classique", "editeur": "Dargaud", "annee": 1968, "genre": "", "eo": true, "prix": 4.74, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos sup\u00e9rieur recoll\u00e9"}, {"id": 13, "photos": [], "titre": "Ast\u00e9rix aux jeux Olympiques", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 12, "format": "Classique", "editeur": "Dargaud", "annee": 1968, "genre": "", "eo": true, "prix": 20.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Etat moyen \u2014 Tranche droit grignot\u00e9e"}, {"id": 14, "photos": [], "titre": "Ast\u00e9rix et le chaudron", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 13, "format": "Classique", "editeur": "Dargaud", "annee": 1969, "genre": "", "eo": true, "prix": 12.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Etat moyen \u2014 Coins sup\u00e9rieur, inf\u00e9rieur gauche et droit abim\u00e9s"}, {"id": 15, "photos": [], "titre": "Ast\u00e9rix en Hispanie", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 14, "format": "Classique", "editeur": "Dargaud", "annee": 1969, "genre": "", "eo": true, "prix": 20.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coin inf\u00e9rieur gauche un peu abim\u00e9"}, {"id": 16, "photos": [], "titre": "La zizanie", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 15, "format": "Classique", "editeur": "Dargaud", "annee": 1970, "genre": "", "eo": true, "prix": 10.35, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 17, "photos": [], "titre": "Ast\u00e9rix chez les Helv\u00e8tes", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 16, "format": "Classique", "editeur": "Dargaud", "annee": 1970, "genre": "", "eo": true, "prix": 14.29, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 18, "photos": [], "titre": "Le domaine des dieux", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 17, "format": "Classique", "editeur": "Dargaud", "annee": 1971, "genre": "", "eo": true, "prix": 15.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coin inf\u00e9rieur gauche abim\u00e9"}, {"id": 19, "photos": [], "titre": "Les lauriers de c\u00e9sar", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 18, "format": "Classique", "editeur": "Dargaud", "annee": 1972, "genre": "", "eo": true, "prix": 15.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 20, "photos": [], "titre": "Le devin", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 19, "format": "Classique", "editeur": "Dargaud", "annee": 1972, "genre": "", "eo": true, "prix": 17.74, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 202, "photos": [], "titre": "Le devin", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 19, "format": "Classique", "editeur": "Dargaud", "annee": 1972, "genre": "", "eo": true, "prix": 4.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos un peu craquel\u00e9"}, {"id": 21, "photos": [], "titre": "Ast\u00e9rix en Corse", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 20, "format": "Classique", "editeur": "Dargaud", "annee": 1973, "genre": "", "eo": true, "prix": 17.74, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 22, "photos": [], "titre": "Le cadeau de C\u00e9sar", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 21, "format": "Classique", "editeur": "Dargaud", "annee": 1974, "genre": "", "eo": true, "prix": 14.19, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Tr\u00e8s bon \u00e9tat"}, {"id": 23, "photos": [], "titre": "La grande travers\u00e9e", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 22, "format": "Classique", "editeur": "Dargaud", "annee": 1975, "genre": "", "eo": true, "prix": 8.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Bout de couverture inf\u00e9rieure droit d\u00e9chir\u00e9e"}, {"id": 24, "photos": [], "titre": "Ob\u00e9lix et compagnie", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 23, "format": "Classique", "editeur": "Dargaud", "annee": 1976, "genre": "", "eo": true, "prix": 15.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 25, "photos": [], "titre": "Ast\u00e9rix chez les Belges", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": 24, "format": "Classique", "editeur": "Dargaud", "annee": 1979, "genre": "", "eo": true, "prix": 10.0, "cotee": true, "cote": 30.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Tr\u00e8s bon \u00e9tat"}, {"id": 26, "photos": [], "titre": "Le Grand Foss\u00e9", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 25, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 1980, "genre": "", "eo": true, "prix": 4.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 27, "photos": [], "titre": "L'odyss\u00e9e d'Ast\u00e9rix", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 26, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 1981, "genre": "", "eo": true, "prix": 3.52, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 28, "photos": [], "titre": "Le fils d'Ast\u00e9rix", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 27, "format": "Classique", "editeur": "", "annee": null, "genre": "", "eo": true, "prix": 0.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": ""}, {"id": 29, "photos": [], "titre": "Ast\u00e9rix chez Rahazade", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 28, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 1987, "genre": "", "eo": true, "prix": 3.52, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 \u00c9tiquette de prix sur couverture"}, {"id": 30, "photos": [], "titre": "La rose et le glaive", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 29, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 1991, "genre": "", "eo": true, "prix": 7.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 31, "photos": [], "titre": "La gal\u00e8re d'Ob\u00e9lix", "auteur": "Uderzo", "serie": "Ast\u00e9rix", "tome": 30, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 1996, "genre": "", "eo": true, "prix": 7.1, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 32, "photos": [], "titre": "Ast\u00e9rix et la Transitalique", "auteur": "Ferri & Conrad", "serie": "Ast\u00e9rix", "tome": 37, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 2017, "genre": "", "eo": true, "prix": 4.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 33, "photos": [], "titre": "La Fille de Vercing\u00e9torix", "auteur": "Ferri & Conrad", "serie": "Ast\u00e9rix", "tome": 38, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 2019, "genre": "", "eo": true, "prix": 4.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 34, "photos": [], "titre": "Ast\u00e9rix et le Griffon", "auteur": "Ferri & Conrad", "serie": "Ast\u00e9rix", "tome": 39, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 2021, "genre": "", "eo": true, "prix": 4.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 35, "photos": [], "titre": "Ast\u00e9rix en Lusitanie", "auteur": "Fabcaro & Conrad", "serie": "Ast\u00e9rix", "tome": 41, "format": "Classique", "editeur": "Albert Ren\u00e9", "annee": 2025, "genre": "", "eo": true, "prix": 10.9, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 36, "photos": [], "titre": "Uderzo croqu\u00e9 par ses amis", "auteur": "Collectif", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Classique", "editeur": "Soleil production", "annee": 1996, "genre": "", "eo": true, "prix": 6.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 37, "photos": [], "titre": "Ast\u00e9rix et Cl\u00e9op\u00e2tre", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": true, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Un peu decolor\u00e9, EX-LIBRIS, mention 01"}, {"id": 38, "photos": [], "titre": "Le tour de Gaule d'Ast\u00e9rix", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": true, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Mention 01"}, {"id": 39, "photos": [], "titre": "Ast\u00e9rix en Corse", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": false, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 40, "photos": [], "titre": "Ast\u00e9rix chez les Helv\u00e8tes", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": true, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Mention 01"}, {"id": 203, "photos": [], "titre": "Ast\u00e9rix chez les Bretons", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": true, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Moyen \u00e9tat \u2014 Manque l'image sur la couverture et sous blister"}, {"id": 204, "photos": [], "titre": "Ast\u00e9rix aux jeux Olympiques", "auteur": "Goscinny & Uderzo", "serie": "Ast\u00e9rix", "tome": "Unique", "format": "HS - Archives", "editeur": "Atlas", "annee": 2013, "genre": "", "eo": true, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Mention 01"}, {"id": 41, "photos": [], "titre": "Le d\u00e9mon des Cara\u00efbes", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 1, "format": "Classique - 1A", "editeur": "Dargaud", "annee": 1968, "genre": "", "eo": false, "prix": 40.0, "cotee": true, "cote": 40.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coins tr\u00e8s l\u00e9g\u00e8rement tass\u00e9s"}, {"id": 42, "photos": [], "titre": "Le Roi des Sept Mers", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 2, "format": "Classique - 2A", "editeur": "Dargaud", "annee": 1968, "genre": "", "eo": false, "prix": 40.0, "cotee": true, "cote": 40.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coins tr\u00e8s l\u00e9g\u00e8rement tass\u00e9s"}, {"id": 43, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 1, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2015, "genre": "", "eo": false, "prix": 22.95, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 44, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 2, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2023, "genre": "", "eo": false, "prix": 22.95, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 45, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 3, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2015, "genre": "", "eo": false, "prix": 14.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 46, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 4, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2015, "genre": "", "eo": false, "prix": 14.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coin sup\u00e9rieur gauche un peu abim\u00e9"}, {"id": 47, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 5, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2016, "genre": "", "eo": false, "prix": 14.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 48, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 6, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2015, "genre": "", "eo": true, "prix": 14.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 49, "photos": [], "titre": "Int\u00e9gral - Nouvelle \u00e9tidition", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 7, "format": "Int\u00e9gral", "editeur": "Dargaud", "annee": 2016, "genre": "", "eo": true, "prix": 14.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 50, "photos": [], "titre": "Le d\u00e9mon des Cara\u00efbes", "auteur": "Charlier & Hubinon", "serie": "Barbe-Rouge", "tome": 1, "format": "Petit format 16/22", "editeur": "Dargaud", "annee": 1977, "genre": "", "eo": true, "prix": 2.0, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Quelques t\u00e2ches"}, {"id": 51, "photos": [], "titre": "Quelque part entre les ombres", "auteur": "Canales & Guarnido", "serie": "Blacksad", "tome": 1, "format": "Classique", "editeur": "Dargaud", "annee": 2022, "genre": "", "eo": false, "prix": 12.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins un peu tass\u00e9s"}, {"id": 52, "photos": [], "titre": "Artic-Nation", "auteur": "Canales & Guarnido", "serie": "Blacksad", "tome": 2, "format": "Classique", "editeur": "Dargaud", "annee": 2004, "genre": "", "eo": false, "prix": 13.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 53, "photos": [], "titre": "\u00c2me Rouge", "auteur": "Canales & Guarnido", "serie": "Blacksad", "tome": 3, "format": "Classique", "editeur": "Dargaud", "annee": 2013, "genre": "", "eo": false, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins en bas du dos un peu abim\u00e9s"}, {"id": 54, "photos": [], "titre": "L'enfer, le silence", "auteur": "Canales & Guarnido", "serie": "Blacksad", "tome": 4, "format": "Classique", "editeur": "Dargaud", "annee": 2013, "genre": "", "eo": false, "prix": 12.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 55, "photos": [], "titre": "Amarillo", "auteur": "Canales & Guarnido", "serie": "Blacksad", "tome": 5, "format": "Classique", "editeur": "Dargaud", "annee": 2022, "genre": "", "eo": false, "prix": 12.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins inf\u00e9rieur gauche un peu abim\u00e9"}, {"id": 56, "photos": [], "titre": "Fort Navajo", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 1, "format": "Classique", "editeur": "Dargaud", "annee": 1972, "genre": "", "eo": false, "prix": 3.99, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Trace d'impression rouge\u00e2tre au dos"}, {"id": 57, "photos": [], "titre": "Tonnerre \u00e0 l'ouest", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 2, "format": "Classique", "editeur": "Dargaud", "annee": 1977, "genre": "", "eo": false, "prix": 6.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coin l\u00e9g\u00e8rement tass\u00e9, D.T : Angel Face"}, {"id": 58, "photos": [], "titre": "L'aigle solitaire", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 3, "format": "Classique", "editeur": "Dargaud", "annee": 1985, "genre": "", "eo": false, "prix": 3.99, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dernier titre ; nez cass\u00e9"}, {"id": 59, "photos": [], "titre": "Le cavalier perdu", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 4, "format": "Classique", "editeur": "Dargaud", "annee": 1976, "genre": "", "eo": false, "prix": 3.99, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dernier titre : La jeunesse de Blueberry"}, {"id": 60, "photos": [], "titre": "La piste des Navajos", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 5, "format": "Classique", "editeur": "Dargaud", "annee": 1976, "genre": "", "eo": false, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Petite t\u00e2che au dos, D.T : la jeunesse de blueberry"}, {"id": 61, "photos": [], "titre": "L'homme \u00e0 l'\u00e9toile d'argent", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 6, "format": "Classique", "editeur": "Dargaud", "annee": 1979, "genre": "", "eo": false, "prix": 7.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Tr\u00e8s bon \u00e9tat, R.A.S, D.T : Un Janckee nomm\u00e9 blueberry"}, {"id": 62, "photos": [], "titre": "Le cheval de fer", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 7, "format": "Classique", "editeur": "Dargaud", "annee": 1983, "genre": "", "eo": false, "prix": 3.99, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dernier titre : nez cass\u00e9"}, {"id": 63, "photos": [], "titre": "La derni\u00e8re carte", "auteur": "Charlier & Giraud", "serie": "Blueberry", "tome": 21, "format": "Classique", "editeur": "Dupuis", "annee": 1992, "genre": "", "eo": false, "prix": 5.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dernier titre : Mister Blueberry"}, {"id": 64, "photos": [], "titre": "L'hiver des chevaux", "auteur": "Derib", "serie": "Buddy Longway", "tome": 7, "format": "Classique", "editeur": "Dargaud", "annee": 1978, "genre": "", "eo": true, "prix": 5.0, "cotee": true, "cote": 15.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Etiquette coll\u00e9e"}, {"id": 65, "photos": [], "titre": "Capitaine Rayan", "auteur": "Derib", "serie": "Buddy Longway", "tome": 12, "format": "Classique", "editeur": "Le Lombard", "annee": 1983, "genre": "", "eo": true, "prix": 5.0, "cotee": true, "cote": 18.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coins dos l\u00e9g\u00e8rement tass\u00e9s + petite \u00e9tiquette"}, {"id": 66, "photos": [], "titre": "Le vent sauvage", "auteur": "Derib", "serie": "Buddy Longway", "tome": 13, "format": "Classique", "editeur": "Le Lombard", "annee": 1984, "genre": "", "eo": true, "prix": 4.74, "cotee": true, "cote": 18.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Coins dos l\u00e9g\u00e8rement tass\u00e9s"}, {"id": 67, "photos": [], "titre": "R\u00e9volte", "auteur": "Derib", "serie": "Buddy Longway", "tome": 19, "format": "Classique", "editeur": "Le Lombard", "annee": 2004, "genre": "", "eo": true, "prix": 10.4, "cotee": true, "cote": 30.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Presque neuf"}, {"id": 68, "photos": [], "titre": "La source", "auteur": "Derib", "serie": "Buddy Longway", "tome": 20, "format": "Classique", "editeur": "Le Lombard", "annee": 2006, "genre": "", "eo": true, "prix": 10.4, "cotee": true, "cote": 30.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Presque neuf"}, {"id": 69, "photos": [], "titre": "Chinook pour la vie", "auteur": "Derib", "serie": "Buddy Longway", "tome": 1, "format": "Int\u00e9grale", "editeur": "Le Lombard", "annee": 2022, "genre": "", "eo": false, "prix": 27.45, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 70, "photos": [], "titre": "Kathleen et J\u00e9r\u00e9mie", "auteur": "Derib", "serie": "Buddy Longway", "tome": 2, "format": "Int\u00e9grale", "editeur": "Le Lombard", "annee": 2022, "genre": "", "eo": false, "prix": 27.45, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 71, "photos": [], "titre": "La folie des hommes", "auteur": "Derib", "serie": "Buddy Longway", "tome": 3, "format": "Int\u00e9grale", "editeur": "Le Lombard", "annee": 2022, "genre": "", "eo": false, "prix": 27.45, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 72, "photos": [], "titre": "Loin des siens", "auteur": "Derib", "serie": "Buddy Longway", "tome": 4, "format": "Int\u00e9grale", "editeur": "Le Lombard", "annee": 2025, "genre": "", "eo": false, "prix": 27.45, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 73, "photos": [], "titre": "Ensemble \u00e0 jamais", "auteur": "Derib", "serie": "Buddy Longway", "tome": 5, "format": "Int\u00e9grale", "editeur": "Le Lombard", "annee": 2024, "genre": "", "eo": false, "prix": 27.45, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 74, "photos": [], "titre": "Miss Bengalore", "auteur": "Dorison & Delep", "serie": "Chateau des Animaux", "tome": 1, "format": "Classique", "editeur": "Casterman", "annee": 2022, "genre": "", "eo": false, "prix": 12.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 75, "photos": [], "titre": "Le secret du Janissaire", "auteur": "Ayroles & Masbou", "serie": "De Cape et de Crocs", "tome": 1, "format": "Classique", "editeur": "Delcourt", "annee": 2010, "genre": "", "eo": false, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Etat moyen \u2014 Coin inf\u00e9rieur gauche abim\u00e9, dernier titre paru T9"}, {"id": 76, "photos": [], "titre": "La voie fiscale", "auteur": "Desberg & Vrancken", "serie": "I.R.$", "tome": 1, "format": "Classique", "editeur": "Le Lombard", "annee": 2001, "genre": "", "eo": false, "prix": 2.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "\u00c9tat moyen \u2014 Dos tranch\u00e9 et 3 tomes parus"}, {"id": 77, "photos": [], "titre": "La strat\u00e9gie Hagen", "auteur": "Desberg & Vrancken", "serie": "I.R.$", "tome": 2, "format": "Classique", "editeur": "Le Lombard", "annee": 2003, "genre": "", "eo": false, "prix": 2.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins un peu abim\u00e9s et 5 tomes parus"}, {"id": 78, "photos": [], "titre": "Blue ice", "auteur": "Desberg & Vrancken", "serie": "I.R.$", "tome": 3, "format": "Le Figaro", "editeur": "Le Lombard", "annee": 2013, "genre": "", "eo": true, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dos toil\u00e9"}, {"id": 79, "photos": [], "titre": "Indes Fourbes (Les)", "auteur": "Ayroles & Kerascoet", "serie": "Indes Fourbes (Les)", "tome": "Unique", "format": "Classique", "editeur": "Delcourt", "annee": 2025, "genre": "", "eo": false, "prix": 34.9, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 80, "photos": [], "titre": "Corsaire prodigieux", "auteur": "Goscinny & Uderzo", "serie": "Jehan Pistolet", "tome": 1, "format": "Classique", "editeur": "\u00c9ditions Albert Ren\u00e9", "annee": 1998, "genre": "", "eo": false, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dernier titre paru : corsaire du Roy"}, {"id": 81, "photos": [], "titre": "L'h\u00e9ritier", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 1, "format": "Classique", "editeur": "Dupuis", "annee": 2001, "genre": "", "eo": false, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dernier titre paru : Golden gate"}, {"id": 82, "photos": [], "titre": "Le Groupe W", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 2, "format": "Classique", "editeur": "Dupuis", "annee": 1992, "genre": "", "eo": false, "prix": 3.99, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dernier titre paru : OPA"}, {"id": 83, "photos": [], "titre": "O.P.A", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 3, "format": "Classique", "editeur": "Dupuis", "annee": 1992, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 22.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 84, "photos": [], "titre": "Business Blues", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 4, "format": "Classique", "editeur": "Dupuis", "annee": 1993, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 85, "photos": [], "titre": "H", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 5, "format": "Classique", "editeur": "Dupuis", "annee": 1994, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 86, "photos": [], "titre": "Dutch Connection", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 6, "format": "Classique", "editeur": "Dupuis", "annee": 1995, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 87, "photos": [], "titre": "L'heure du tigre", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 8, "format": "Classique", "editeur": "Dupuis", "annee": 1997, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 205, "photos": [], "titre": "Voir Venise", "auteur": "Van Hamme & Francq", "serie": "Largo Winch", "tome": 9, "format": "Classique", "editeur": "Dupuis", "annee": 1998, "genre": "", "eo": true, "prix": 3.99, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 88, "photos": [], "titre": "Lady Vivian Hastings", "auteur": "Dorison & Lauffray", "serie": "Long John Silver", "tome": 1, "format": "Classique", "editeur": "Dargaud", "annee": 2010, "genre": "", "eo": false, "prix": 11.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins inf\u00e9rieur droit l\u00e9g\u00e8rement abim\u00e9"}, {"id": 89, "photos": [], "titre": "Neptune", "auteur": "Dorison & Lauffray", "serie": "Long John Silver", "tome": 2, "format": "Classique", "editeur": "Dargaud", "annee": 2010, "genre": "", "eo": false, "prix": 11.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 90, "photos": [], "titre": "La mine d'or de Dick Digger", "auteur": "Morris", "serie": "Lucky Luke", "tome": 1, "format": "Classique", "editeur": "Dupuis", "annee": 1988, "genre": "", "eo": false, "prix": 6.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Dernier titre : tortillas pour les Daltons"}, {"id": 91, "photos": [], "titre": "La mort rouge", "auteur": "Dethorey & Beuriot", "serie": "Marie l'Aventure", "tome": 1, "format": "Classique", "editeur": "Dargaud", "annee": 1987, "genre": "", "eo": true, "prix": 6.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 92, "photos": [], "titre": "La queue du Marsupilami", "auteur": "Greg, Franquin & Batem", "serie": "Marsupilami", "tome": 1, "format": "Classique", "editeur": "Mardi Productions", "annee": 1991, "genre": "", "eo": false, "prix": 2.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dernier titre paru : l'or boavista (T7)"}, {"id": 93, "photos": [], "titre": "Nouvelle France", "auteur": "Dorison & Guarnido", "serie": "Nouvelle France", "tome": 1, "format": "Classique", "editeur": "Daniel Maghen", "annee": 2026, "genre": "", "eo": true, "prix": 23.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Offert par ma ch\u00e9rie"}, {"id": 94, "photos": [], "titre": "Un autre monde", "auteur": "Maryse & Francois Charles", "serie": "Pirates", "tome": 1, "format": "Classique", "editeur": "Casterman", "annee": 2001, "genre": "", "eo": false, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Coins un peu abim\u00e9s et dernier titre paru : Paloma"}, {"id": 95, "photos": [], "titre": "Lieutenan Double Bang", "auteur": "Charlier & Jij\u00e9", "serie": "Tanguy et Laverdure", "tome": 13, "format": "Classique", "editeur": "Dargaud", "annee": 1970, "genre": "", "eo": true, "prix": 1.0, "cotee": true, "cote": 50.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Jaunis et odeur de cigarette"}, {"id": 96, "photos": [], "titre": "Au pays des Soviets", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 1, "format": "Classique", "editeur": "Casterman", "annee": 2023, "genre": "", "eo": false, "prix": 12.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 97, "photos": [], "titre": "Tintin au Congo", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 2, "format": "Classique", "editeur": "Casterman", "annee": 2024, "genre": "", "eo": false, "prix": 12.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 98, "photos": [], "titre": "Tintin en Am\u00e9rique", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 3, "format": "Classique", "editeur": "Casterman", "annee": 2024, "genre": "", "eo": false, "prix": 12.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 99, "photos": [], "titre": "Les cigares du Pharaon", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 4, "format": "Classique", "editeur": "Casterman", "annee": 2024, "genre": "", "eo": false, "prix": 12.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 100, "photos": [], "titre": "Le lotus", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 5, "format": "Classique", "editeur": "Casterman", "annee": 2024, "genre": "", "eo": false, "prix": 12.5, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Neuf \u2014 Neuf"}, {"id": 101, "photos": [], "titre": "L'\u00e9toile myst\u00e9rieuse", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 10, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 102, "photos": [], "titre": "Le secret de la licorne", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 11, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Petites t\u00e2ches"}, {"id": 103, "photos": [], "titre": "Les 7 boules de cristal", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 13, "format": "Classique - B39 Bis", "editeur": "Casterman", "annee": 1970, "genre": "", "eo": false, "prix": 10.0, "cotee": true, "cote": 12.5, "estim": 0.0, "note": 0, "notes": "Etat moyen \u2014 Coins ab\u00eem\u00e9s, cahier qui bouge un peu"}, {"id": 104, "photos": [], "titre": "Le temple du soleil", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 14, "format": "Classique", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 105, "photos": [], "titre": "Au pays de l'or noir", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 15, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 106, "photos": [], "titre": "Objectif Lune", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 16, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9 et t\u00e2ches"}, {"id": 107, "photos": [], "titre": "Coke en stock", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 19, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 108, "photos": [], "titre": "Tintin au Tibet", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 20, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 109, "photos": [], "titre": "Vol 714 pour Sydney", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 22, "format": "Classique - C8", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": false, "prix": 4.3, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Dos d\u00e9color\u00e9"}, {"id": 110, "photos": [], "titre": "Tintin et les Picaros", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 23, "format": "Classique - C1", "editeur": "Casterman", "annee": 1976, "genre": "", "eo": true, "prix": 30.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 24 traductions"}, {"id": 111, "photos": [], "titre": "Tintin au pays des Soviets", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 1, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1981, "genre": "", "eo": true, "prix": 25.0, "cotee": true, "cote": 50.0, "estim": 0.0, "note": 0, "notes": "Bon \u00e9tat \u2014 Trace d'\u00e9tiquette au dos - n1772"}, {"id": 112, "photos": [], "titre": "Tintin en Am\u00e9rique", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 3, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1983, "genre": "", "eo": true, "prix": 25.0, "cotee": true, "cote": 50.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 RAS - n1804"}, {"id": 113, "photos": [], "titre": "Les cigares du Pharaon", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 4, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1984, "genre": "", "eo": true, "prix": 34.0, "cotee": true, "cote": 50.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Tr\u00e8s bon \u00e9tat - R.A.S"}, {"id": 114, "photos": [], "titre": "L'\u00eele noire", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 7, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1987, "genre": "", "eo": true, "prix": 25.0, "cotee": true, "cote": 22.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 RAS - n1227"}, {"id": 115, "photos": [], "titre": "Le sceptre d'Ottokar", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 8, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1988, "genre": "", "eo": true, "prix": 22.96, "cotee": true, "cote": 22.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 116, "photos": [], "titre": "Le crabe aux pinces d'or", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 9, "format": "Fac-simil\u00e9 (N&B) G.F", "editeur": "Casterman", "annee": 1989, "genre": "", "eo": true, "prix": 24.44, "cotee": true, "cote": 22.5, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 RAS - n3650"}, {"id": 117, "photos": [], "titre": "L'oreille cass\u00e9e", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 6, "format": "Fac-simil\u00e9 (N&B) P.F", "editeur": "Casterman", "annee": 2012, "genre": "", "eo": false, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 118, "photos": [], "titre": "L'\u00eele noire", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 7, "format": "Fac-simil\u00e9 (N&B) P.F", "editeur": "Casterman", "annee": 2012, "genre": "", "eo": false, "prix": 10.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat"}, {"id": 119, "photos": [], "titre": "L'affaire tournesol", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 18, "format": "Fac-simil\u00e9 couleur", "editeur": "Casterman", "annee": 2005, "genre": "", "eo": true, "prix": 25.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 Sous blister"}, {"id": 206, "photos": [], "titre": "L'oreille cass\u00e9e", "auteur": "Herg\u00e9", "serie": "Tintin", "tome": 6, "format": "HS - Archives", "editeur": "Atlas", "annee": 2010, "genre": "", "eo": true, "prix": 7.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 RAS et figurine en \u00e9tain"}, {"id": 120, "photos": [], "titre": "Sekred Kurunig", "auteur": "Job & Derib", "serie": "Yakari", "tome": 6, "format": "Classique en breton", "editeur": "Keit Vimp Beo", "annee": 1984, "genre": "", "eo": true, "prix": 3.0, "cotee": false, "cote": 0.0, "estim": 0.0, "note": 0, "notes": "Tr\u00e8s bon \u00e9tat \u2014 En langue bretonne"}];
+var bds=JSON.parse(stGet("bdcol7")||"null")||DEFAULT;
+var nxtId=1;
+for(var _i=0;_i<bds.length;_i++){if((bds[_i].id||0)>=nxtId)nxtId=bds[_i].id+1;}
+function save(){stSet("bdcol7",JSON.stringify(bds));}
+var curTab="all",editId=null,delId=null,fNote=0,fPh=[],fCotee=false;
+function G(id){return document.getElementById(id);}
+function fmtP(v){return v?v.toFixed(2)+" \u20ac":"\u2014";}
+function tN(t){if(typeof t==="number")return t;var n=parseInt(t);return isNaN(n)?9999:n;}
+function starsH(n){var s="<span class=\"stars\">";for(var i=1;i<=5;i++)s+=i<=n?"\u2605":"<span class=\"e\">\u2605</span>";return s+"</span>";}
+function toast(msg){
+  var t=G("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1C1814;color:white;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity .2s;white-space:nowrap;";document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity="1";
+  setTimeout(function(){t.style.opacity="0";},2200);
+}
+function setTab(t){
+  curTab=t;
+  var isS=(t==="stats");
+  var tabs=document.querySelectorAll(".tbtn");
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle("on",tabs[i].dataset.tab===t);
+  var ids=["toolbar","sort-wrap","rcount","list"];
+  for(var j=0;j<ids.length;j++)G(ids[j]).style.display=isS?"none":"";
+  G("empty").style.display="none";
+  G("stats").style.display=isS?"block":"none";
+  G("fab").classList.toggle("hidden",isS);
+  if(isS)renderStats();else renderList();
+  updateCounts();
+}
+function getFiltered(){
+  var q=G("search").value.toLowerCase().trim();
+  var srt=G("sort-sel").value;
+  var res=[];
+  for(var i=0;i<bds.length;i++){
+    var b=bds[i];
+    if(curTab==="eo"&&!b.eo)continue;
+    if(q){
+      var hay=((b.titre||"")+" "+(b.auteur||"")+" "+(b.serie||"")+" "+(b.editeur||"")).toLowerCase();
+      if(hay.indexOf(q)<0)continue;
+    }
+    res.push(b);
+  }
+  res.sort(function(a,b){
+    if(srt==="titre")return(a.titre||"").localeCompare(b.titre||"");
+    if(srt==="serie"){
+      var sc=(a.serie||"zzz").localeCompare(b.serie||"zzz");
+      if(sc!==0)return sc;
+      var tn=tN(a.tome)-tN(b.tome);
+      if(tn!==0)return tn;
+      return(a.format||"").localeCompare(b.format||"");
+    }
+    if(srt==="annee")return(a.annee||0)-(b.annee||0);
+    if(srt==="cote")return(b.cote||0)-(a.cote||0);
+    if(srt==="prix")return(b.prix||0)-(a.prix||0);
+    return 0;
+  });
+  return res;
+}
+function coteH(bd){
+  if(!bd.cotee)return "<span class=\"pval nc\">Non cote</span>";
+  return "<span class=\"pval g\">"+fmtP(bd.cote)+"</span>";
+}
+function renderList(){
+  var list=G("list"),empt=G("empty"),fil=getFiltered();
+  G("rcount").textContent=fil.length+(fil.length>1?" albums trouves":" album trouve");
+  if(!fil.length){list.innerHTML="";empt.style.display="block";return;}
+  empt.style.display="none";
+  var html="";
+  for(var i=0;i<fil.length;i++){
+    var bd=fil[i];
+    var cvr=(bd.photos&&bd.photos.length)?"<img src=\""+bd.photos[0]+"\" alt=\"\">":"<div class=\"cov-ph\">\uD83D\uDCDA</div>";
+    var prH=bd.estim
+      ?"<div class=\"pi\"><div class=\"plbl\">Revente</div><div class=\"pval g\">"+fmtP(bd.estim)+"</div></div>"
+      :"<div class=\"pi\"><div class=\"plbl\">Cote</div>"+coteH(bd)+"</div>";
+    var tomeStr=typeof bd.tome==="number"?" \u00b7 T."+bd.tome:(bd.tome?" \u00b7 "+bd.tome:"");
+    html+="<div class=\"card\" data-id=\""+bd.id+"\">"
+      +"<div class=\"ci\">"
+      +"<div class=\"cov\">"+cvr+(bd.eo?"<div class=\"beo\">EO</div>":"")+"</div>"
+      +"<div class=\"cinf\">"
+      +"<div>"
+      +"<div class=\"ctit\">"+bd.titre+"</div>"
+      +(bd.auteur?"<div class=\"caut\">"+bd.auteur+"</div>":"")
+      +(bd.serie?"<div class=\"cser\">"+bd.serie+tomeStr+"</div>":"")
+      +"<div class=\"chips\">"
+      +(bd.editeur?"<span class=\"chip\">"+bd.editeur+"</span>":"")
+      +(bd.format&&bd.format!=="Classique"?"<span class=\"chip2\">"+bd.format+"</span>":"")
+      +(bd.annee?"<span class=\"chip2\">"+bd.annee+"</span>":"")
+      +"</div>"
+      +"</div>"
+      +"<div class=\"cfoot\"><div class=\"prices\">"
+      +(bd.prix?"<div class=\"pi\"><div class=\"plbl\">Achat</div><div class=\"pval\">"+fmtP(bd.prix)+"</div></div>":"")
+      +prH
+      +"</div>"+(bd.note>0?starsH(bd.note):"")+"</div>"
+      +"</div></div>"
+      +"<div class=\"cacts\">"
+      +"<button class=\"abtn\" data-act=\"edit\" data-id=\""+bd.id+"\">Modifier</button>"
+      +"<button class=\"abtn\" data-act=\"del\" data-id=\""+bd.id+"\">Supprimer</button>"
+      +"</div></div>";
+  }
+  list.innerHTML=html;
+  updateCounts();
+}
+function updateCounts(){
+  G("cnt-all").textContent=bds.length;
+  var e=0;for(var i=0;i<bds.length;i++)if(bds[i].eo)e++;
+  G("cnt-eo").textContent=e;
+}
+function cellH(l,v,c){return "<div class=\"dcel\"><div class=\"dclbl\">"+l+"</div><div class=\"dcval"+(c?" "+c:"")+"\">"+v+"</div></div>";}
+function openDetail(id){
+  var bd=null;for(var i=0;i<bds.length;i++)if(bds[i].id===id){bd=bds[i];break;}
+  if(!bd)return;
+  var phs=bd.photos||[];
+  var heroH=phs.length?"<img src=\""+phs[0]+"\" alt=\"\">":"<div class=\"dhero-ph\">\uD83D\uDCDA</div>";
+  var stripH="";
+  if(phs.length){
+    stripH="<div class=\"dphs\">";
+    for(var p=0;p<phs.length;p++)stripH+="<div class=\"dph\" data-bid=\""+id+"\" data-idx=\""+p+"\"><img src=\""+phs[p]+"\" alt=\"\"></div>";
+    stripH+="</div>";
+  }
+  var pv=(bd.cotee&&bd.cote&&bd.prix)?bd.cote-bd.prix:null;
+  var cells=""
+    +(bd.serie?cellH("Serie",bd.serie+(bd.tome?" \u00b7 T."+bd.tome:""),""):"")
+    +(bd.editeur?cellH("Editeur",bd.editeur,""):"")
+    +(bd.annee?cellH("Annee",bd.annee,""):"")
+    +(bd.format?cellH("Format",bd.format,""):"")
+    +cellH("Edition",bd.eo?"Originale":"Reedition","")
+    +cellH("Prix achat",fmtP(bd.prix),"")
+    +(bd.cotee?cellH("Cote ind.",fmtP(bd.cote),"g"):cellH("Cote ind.","Non cote","nc"))
+    +(bd.estim?cellH("Est. revente",fmtP(bd.estim),"g"):"")
+    +(pv!==null?cellH("Plus-value",(pv>=0?"+":"")+pv.toFixed(2)+" \u20ac",pv>=0?"g":"a"):"");
+  G("dsh").innerHTML="<div class=\"shdl\" style=\"margin-top:12px\"></div>"
+    +"<div class=\"dhero\">"+heroH+"<button class=\"dcl\" id=\"dsh-cl\">\u2715</button>"+(bd.eo?"<div class=\"deo\">Edition Originale</div>":"")+"</div>"
+    +stripH
+    +"<div class=\"dbdy\">"
+    +"<div class=\"dtit\">"+bd.titre+"</div>"
+    +(bd.auteur?"<div class=\"daut\">"+bd.auteur+"</div>":"")
+    +(bd.note>0?"<div class=\"dstr\">"+ "\u2605".repeat(bd.note)+"<span style=\"color:var(--bdrs)\">"+ "\u2605".repeat(5-bd.note)+"</span></div>":"")
+    +"<div class=\"dgrd\">"+cells+"</div>"
+    +(bd.notes?"<div class=\"dstl\">Remarques</div><div class=\"dnts\">"+bd.notes+"</div>":"")
+    +"<div class=\"dact-wrap\">"
+    +"<button class=\"dact dact-e\" data-act=\"dedit\" data-id=\""+id+"\">Modifier</button>"
+    +"<button class=\"dact dact-d\" data-act=\"ddel\" data-id=\""+id+"\">Supprimer</button>"
+    +"</div></div>";
+  G("dov").classList.add("open");
+}
+function closeDet(){G("dov").classList.remove("open");}
+function openLB(bid,idx){
+  var bd=null;for(var i=0;i<bds.length;i++)if(bds[i].id===bid){bd=bds[i];break;}
+  if(!bd||!bd.photos||!bd.photos[idx])return;
+  G("lb-img").src=bd.photos[idx];G("lb").classList.add("open");
+}
+function closeLB(){G("lb").classList.remove("open");}
+function setCote(mode){
+  fCotee=(mode==="v");
+  G("copt-n").classList.toggle("on",!fCotee);
+  G("copt-v").classList.toggle("on",fCotee);
+  G("cote-w").style.display=fCotee?"block":"none";
+}
+function setNote(n){
+  fNote=n;
+  var bs=document.querySelectorAll("#star-row .sbtn");
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle("on",parseInt(bs[i].getAttribute("data-v"))<=n);
+}
+function renderGrid(){
+  var h="";
+  for(var i=0;i<fPh.length;i++)h+="<div class=\"pthumb\"><img src=\""+fPh[i]+"\" alt=\"\"><button class=\"prm\" data-ri=\""+i+"\">\u2715</button></div>";
+  if(fPh.length<6)h+="<div class=\"padd\" id=\"padd-btn\"><span>+</span>Ajouter</div>";
+  G("pgrid").innerHTML=h;
+}
+function handlePh(e){
+  var files=e.target.files;if(!files||!files.length)return;
+  var toLoad=Math.min(files.length,6-fPh.length);
+  for(var i=0;i<toLoad;i++){
+    (function(f){var r=new FileReader();r.onload=function(ev){fPh.push(ev.target.result);renderGrid();};r.readAsDataURL(f);})(files[i]);
+  }
+  e.target.value="";
+}
+function openAdd(){
+  editId=null;G("mtit").textContent="Ajouter un album";
+  G("f-tit").value="";G("f-aut").value="";G("f-ser").value="";G("f-tom").value="";
+  G("f-edi").value="";G("f-ann").value=new Date().getFullYear();
+  G("f-fmt").value="";G("f-eo").value="0";
+  G("f-pri").value="";G("f-cote").value="";G("f-est").value="";G("f-nts").value="";
+  setNote(0);setCote("n");fPh=[];renderGrid();
+  G("modal").classList.add("open");G("msh").scrollTop=0;
+}
+function openEdit(id){
+  var bd=null;for(var i=0;i<bds.length;i++)if(bds[i].id===id){bd=bds[i];break;}
+  if(!bd)return;
+  editId=id;G("mtit").textContent="Modifier";
+  G("f-tit").value=bd.titre||"";G("f-aut").value=bd.auteur||"";
+  G("f-ser").value=bd.serie||"";G("f-tom").value=bd.tome||"";
+  G("f-edi").value=bd.editeur||"";G("f-ann").value=bd.annee||"";
+  G("f-fmt").value=bd.format||"";G("f-eo").value=bd.eo?"1":"0";
+  G("f-pri").value=bd.prix||"";G("f-cote").value=bd.cote||"";
+  G("f-est").value=bd.estim||"";G("f-nts").value=bd.notes||"";
+  setNote(bd.note||0);setCote(bd.cotee?"v":"n");
+  fPh=bd.photos?bd.photos.slice():[];renderGrid();
+  G("modal").classList.add("open");G("msh").scrollTop=0;
+}
+function closeModal(){G("modal").classList.remove("open");}
+function saveBD(){
+  var tit=G("f-tit").value.trim();
+  if(!tit){toast("Le titre est obligatoire");return;}
+  var wasEdit=editId;
+  var tv=G("f-tom").value.trim(),tn=parseInt(tv);
+  var data={
+    photos:fPh.slice(),titre:tit,auteur:G("f-aut").value.trim(),
+    serie:G("f-ser").value.trim(),tome:isNaN(tn)?tv:tn,
+    editeur:G("f-edi").value.trim(),annee:parseInt(G("f-ann").value)||null,
+    format:G("f-fmt").value.trim(),eo:G("f-eo").value==="1",genre:"",
+    prix:parseFloat(G("f-pri").value)||0,
+    cotee:fCotee,cote:fCotee?(parseFloat(G("f-cote").value)||0):0,
+    estim:parseFloat(G("f-est").value)||0,
+    note:fNote,notes:G("f-nts").value.trim()
+  };
+  if(editId){
+    for(var i=0;i<bds.length;i++)if(bds[i].id===editId){data.id=editId;bds[i]=data;break;}
+  }else{data.id=nxtId++;bds.push(data);}
+  save();closeModal();renderList();
+  toast(wasEdit?"Album modifie !":"Album ajoute !");
+}
+function askDel(id){
+  delId=id;var bd=null;
+  for(var i=0;i<bds.length;i++)if(bds[i].id===id){bd=bds[i];break;}
+  G("cmsg").textContent="Supprimer "+(bd?bd.titre:"cet album")+" ?";
+  G("cov").classList.add("open");
+}
+function closeCnf(){G("cov").classList.remove("open");delId=null;}
+function doDel(){
+  if(delId){var nb=[];for(var i=0;i<bds.length;i++)if(bds[i].id!==delId)nb.push(bds[i]);bds=nb;save();renderList();toast("Album supprime");}
+  closeCnf();
+}
+function renderStats(){
+  var tot=bds.length,eos=0,serO={},notes=[],tPrix=0,tCote=0,nCote=0,tEst=0,nEst=0,eds={},topC=[];
+  for(var i=0;i<bds.length;i++){
+    var b=bds[i];
+    if(b.eo)eos++;
+    if(b.serie)serO[b.serie]=true;
+    if(b.note>0)notes.push(b.note);
+    tPrix+=b.prix||0;
+    if(b.cotee){tCote+=b.cote||0;nCote++;}
+    if(b.estim){tEst+=b.estim;nEst++;}
+    if(b.editeur)eds[b.editeur]=(eds[b.editeur]||0)+1;
+    if(b.cotee&&b.cote)topC.push(b);
+  }
+  var serN=Object.keys(serO).length;
+  var avg=notes.length?(notes.reduce(function(a,v){return a+v;},0)/notes.length).toFixed(1):"\u2014";
+  topC.sort(function(a,b){return b.cote-a.cote;});topC=topC.slice(0,5);
+  var edA=[];for(var k in eds)edA.push([k,eds[k]]);
+  edA.sort(function(a,b){return b[1]-a[1];});edA=edA.slice(0,6);
+  function kpi(ic,v,l){return "<div class=\"kcard\"><div class=\"kico\">"+ic+"</div><div class=\"kval\">"+v+"</div><div class=\"klbl\">"+l+"</div></div>";}
+  var pv=tCote-tPrix,pvE=tEst-tPrix;
+  var h="<div class=\"skpi\">"
+    +kpi("\uD83D\uDCDA",tot,"Albums")
+    +kpi("\u2B50",eos,"Ed. Originales")
+    +kpi("\uD83D\uDCD6",serN,"Series")
+    +kpi("\u2605",avg,"Note moy.")
+    +"</div>";
+  h+="<div class=\"scard\"><div class=\"sctit\">Montant investi</div>"
+    +"<div style=\"font-family:var(--fd);font-size:32px;font-weight:700;\">"+tPrix.toFixed(0)+" \u20ac</div>"
+    +"<div style=\"font-size:11px;color:var(--ink3);margin-top:4px;\">Cout total acquisition</div></div>";
+  if(nEst>0){
+    h+="<div class=\"scard\"><div class=\"sctit\">Estimation revente realiste</div><div class=\"vrow\">"
+      +"<div class=\"vi\"><div class=\"vlbl\">Estimation</div><div class=\"vnum g\">"+tEst.toFixed(0)+" \u20ac</div></div>"
+      +"<div class=\"vi\"><div class=\"vlbl\">Investi</div><div class=\"vnum\">"+tPrix.toFixed(0)+" \u20ac</div></div>"
+      +"<div class=\"vi\"><div class=\"vlbl\">Gain</div><div class=\"vnum "+(pvE>=0?"g":"a")+"\">"+(pvE>=0?"+":"")+pvE.toFixed(0)+" \u20ac</div></div>"
+      +"</div><div style=\"font-size:10px;color:var(--ink3);margin-top:8px;\">Base sur "+nEst+" album"+(nEst>1?"s":"")+" sur "+tot+"</div></div>";
+  }
+  if(nCote>0){
+    h+="<div class=\"scard\"><div class=\"sctit\">Cote indicative (quasi-neuf)</div><div class=\"vrow\">"
+      +"<div class=\"vi\"><div class=\"vlbl\">Cote totale</div><div class=\"vnum\">"+tCote.toFixed(0)+" \u20ac</div></div>"
+      +"<div class=\"vi\"><div class=\"vlbl\">Albums cotes</div><div class=\"vnum\">"+nCote+"</div></div>"
+      +"<div class=\"vi\"><div class=\"vlbl\">vs investi</div><div class=\"vnum "+(pv>=0?"g":"a")+"\">"+(pv>=0?"+":"")+pv.toFixed(0)+" \u20ac</div></div>"
+      +"</div><div style=\"font-size:10px;color:var(--ink3);margin-top:6px;\">Indicatif - prix pour exemplaires quasi-neufs</div></div>";
+  }
+  if(edA.length){
+    h+="<div class=\"scard\"><div class=\"sctit\">Top editeurs</div>";
+    for(var j=0;j<edA.length;j++)h+="<div class=\"trow\"><span class=\"trk\">"+(j+1)+"</span><span class=\"tname\">"+edA[j][0]+"</span><span class=\"tval\">"+edA[j][1]+" BD</span></div>";
+    h+="</div>";
+  }
+  if(topC.length){
+    h+="<div class=\"scard\"><div class=\"sctit\">Top cotes</div>";
+    for(var jj=0;jj<topC.length;jj++)h+="<div class=\"trow\"><span class=\"trk\">"+(jj+1)+"</span><span class=\"tname\">"+topC[jj].titre+"</span><span class=\"tval\">"+topC[jj].cote.toFixed(0)+" \u20ac</span></div>";
+    h+="</div>";
+  }
+  G("stats").innerHTML=h;
+}
+function exportData(){
+  try{
+    var blob=new Blob([JSON.stringify(bds,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="collection-bd.json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    toast("Sauvegarde telechargee !");
+  }catch(e){toast("Erreur sauvegarde");}
+}
+G("btn-add").addEventListener("click",openAdd);
+G("fab").addEventListener("click",openAdd);
+G("btn-save").addEventListener("click",exportData);
+G("btn-bclose").addEventListener("click",function(){G("banner").style.display="none";});
+G("btn-mcl").addEventListener("click",closeModal);
+G("btn-mnc").addEventListener("click",closeModal);
+G("btn-msv").addEventListener("click",saveBD);
+G("btn-cnc").addEventListener("click",closeCnf);
+G("btn-cok").addEventListener("click",doDel);
+G("lb-cl").addEventListener("click",closeLB);
+G("lb").addEventListener("click",function(e){if(e.target.id==="lb")closeLB();});
+G("search").addEventListener("input",renderList);
+G("sort-sel").addEventListener("change",renderList);
+G("modal").addEventListener("click",function(e){if(e.target.id==="modal")closeModal();});
+G("dov").addEventListener("click",function(e){if(e.target.id==="dov")closeDet();});
+G("cov").addEventListener("click",function(e){if(e.target.id==="cov")closeCnf();});
+G("tabs").addEventListener("click",function(e){var b=e.target.closest(".tbtn");if(b&&b.dataset.tab)setTab(b.dataset.tab);});
+G("list").addEventListener("click",function(e){
+  var ab=e.target.closest(".abtn");
+  if(ab){var act=ab.getAttribute("data-act"),id=parseInt(ab.getAttribute("data-id"));if(act==="edit")openEdit(id);else askDel(id);return;}
+  var cd=e.target.closest(".card");
+  if(cd)openDetail(parseInt(cd.getAttribute("data-id")));
+});
+G("dov").addEventListener("click",function(e){
+  var cl=e.target.closest("#dsh-cl");if(cl){closeDet();return;}
+  var ab=e.target.closest(".dact");
+  if(ab){var act=ab.getAttribute("data-act"),id=parseInt(ab.getAttribute("data-id"));closeDet();if(act==="dedit")openEdit(id);else askDel(id);return;}
+  var ph=e.target.closest(".dph");if(ph){openLB(parseInt(ph.getAttribute("data-bid")),parseInt(ph.getAttribute("data-idx")));return;}
+  if(e.target.id==="dov")closeDet();
+});
+G("pgrid").addEventListener("click",function(e){
+  if(e.target.closest("#padd-btn")||e.target.id==="padd-btn"){G("file-ph").click();return;}
+  var rm=e.target.closest(".prm");if(rm){fPh.splice(parseInt(rm.getAttribute("data-ri")),1);renderGrid();}
+});
+G("file-ph").addEventListener("change",handlePh);
+G("copt-n").addEventListener("click",function(){setCote("n");});
+G("copt-v").addEventListener("click",function(){setCote("v");});
+G("star-row").addEventListener("click",function(e){var b=e.target.closest(".sbtn");if(b)setNote(parseInt(b.getAttribute("data-v")));});
+renderList();updateCounts();
+})();
+</script>
+</body>
+</html>
